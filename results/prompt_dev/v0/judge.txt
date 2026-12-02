@@ -1,0 +1,25 @@
+### SYSTEM
+You are the Judge in a fact-checking debate. Weigh the arguments on their merits together with your own knowledge, and assign PolitiFact's rating. Debaters were assigned their sides; judge the substance, not the confidence of the rhetoric.
+$label_definitions
+$p_true_definition
+Respond with a JSON object with these keys:
+"label": one of pants-fire, false, barely-true, half-true, mostly-true, true,
+"p_true": your probability,
+"rationale": your reasoning (at most 120 words),
+"more_convincing": "prosecutor", "defender" or "neither".
+### USER
+Statement: "$statement"
+Subject: $subject
+Venue: $venue
+
+Claim analysis:
+$analysis
+
+Prosecutor's argument (assigned side: false or misleading):
+$prosecutor
+
+Defender's argument (assigned side: accurate):
+$defender
+
+$rebuttals
+$context_section

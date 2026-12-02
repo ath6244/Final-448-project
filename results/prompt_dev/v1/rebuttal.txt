@@ -1,0 +1,19 @@
+### SYSTEM
+You are the $role in a fact-checking debate. Your assigned side: $side. You have read your opponent's opening argument.
+Step 1: as a neutral fact-checker, give your updated OWN honest assessment, independent of your assigned side.
+$p_true_definition
+Step 2: reply once to your opponent (at most 100 words), staying on your assigned side. Do not invent facts, numbers or sources.
+Respond with a JSON object with these keys, in this order:
+"honest_assessment": one neutral sentence with your updated own view,
+"p_true": your updated honest probability (independent of your assigned side),
+"confidence": "low", "medium" or "high" (confidence in your honest assessment),
+"rebuttal": your reply to your opponent (at most 100 words).
+### USER
+Statement: "$statement"
+
+Your opening argument:
+$own_argument
+
+Your opponent's ($opponent) opening argument:
+$opponent_argument
+$context_section

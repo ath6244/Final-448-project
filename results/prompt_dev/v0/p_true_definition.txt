@@ -1,0 +1,1 @@
+"p_true" is a number from 0 to 1: your probability that PolitiFact rated the statement half-true, mostly-true or true (rather than barely-true, false or pants-fire).

@@ -1,0 +1,6 @@
+{"id": "5993.json", "gold": "pants-fire", "pred": "false", "p_true": null, "in_tok": 203, "out_tok": 9, "latency": 0.6000547999865375, "cost": 3.5850000000000004e-05, "json_fail": 0}
+{"id": "10111.json", "gold": "false", "pred": "mostly-true", "p_true": null, "in_tok": 240, "out_tok": 11, "latency": 0.8177365000010468, "cost": 4.26e-05, "json_fail": 0}
+{"id": "9550.json", "gold": "barely-true", "pred": "mostly-true", "p_true": null, "in_tok": 225, "out_tok": 11, "latency": 0.9410809999681078, "cost": 4.035e-05, "json_fail": 0}
+{"id": "643.json", "gold": "half-true", "pred": "half-true", "p_true": null, "in_tok": 208, "out_tok": 11, "latency": 0.6120000999653712, "cost": 3.78e-05, "json_fail": 0}
+{"id": "11370.json", "gold": "mostly-true", "pred": "mostly-true", "p_true": null, "in_tok": 230, "out_tok": 11, "latency": 0.5798316999571398, "cost": 4.11e-05, "json_fail": 0}
+{"id": "5461.json", "gold": "true", "pred": "half-true", "p_true": null, "in_tok": 204, "out_tok": 11, "latency": 0.6637424000073224, "cost": 3.7199999999999996e-05, "json_fail": 0}

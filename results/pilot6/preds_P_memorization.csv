@@ -1,0 +1,7 @@
+id,gold,pred,p_true,in_tok,out_tok,tokens,cost,latency,json_fail
+5993.json,pants-fire,false,,203,9,212,3.5850000000000004e-05,0.6000547999865375,0
+10111.json,false,mostly-true,,240,11,251,4.26e-05,0.8177365000010468,0
+9550.json,barely-true,mostly-true,,225,11,236,4.035e-05,0.9410809999681078,0
+643.json,half-true,half-true,,208,11,219,3.78e-05,0.6120000999653712,0
+11370.json,mostly-true,mostly-true,,230,11,241,4.11e-05,0.5798316999571398,0
+5461.json,true,half-true,,204,11,215,3.7199999999999996e-05,0.6637424000073224,0

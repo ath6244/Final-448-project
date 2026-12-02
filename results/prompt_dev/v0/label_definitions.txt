@@ -1,0 +1,7 @@
+PolitiFact's six ratings, from least to most accurate:
+- pants-fire: The statement is not accurate and makes a ridiculous claim.
+- false: The statement is not accurate.
+- barely-true: The statement contains an element of truth but ignores critical facts that would give a different impression (PolitiFact also calls this "mostly false").
+- half-true: The statement is partially accurate but leaves out important details or takes things out of context.
+- mostly-true: The statement is accurate but needs clarification or additional information.
+- true: The statement is accurate and there is nothing significant missing.

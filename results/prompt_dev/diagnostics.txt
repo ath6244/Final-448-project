@@ -1,0 +1,33 @@
+=== v0
+judge_pre    acc6=0.167 acc2=0.633 MAE=1.20 pred dist=[0, 9, 11, 10, 0, 0]
+judge_post   acc6=0.133 acc2=0.567 MAE=1.27 pred dist=[0, 7, 9, 14, 0, 0]
+B1           acc6=0.267 acc2=0.667 MAE=1.17 pred dist=[1, 15, 1, 7, 6, 0]
+gold dist=[5, 5, 5, 5, 5, 5]
+prosecutor p_true mean=0.21 sd=0.08 | gold TRUE 0.25 vs FALSE 0.18 | binary acc 0.50
+defender   p_true mean=0.80 sd=0.07 | gold TRUE 0.82 vs FALSE 0.79 | binary acc 0.50
+judge      p_true mean=0.40 sd=0.19 | gold TRUE 0.46 vs FALSE 0.35 | binary acc 0.50
+mean |P-D| gap=0.59; corr(P,D)=0.50
+skip rate=0.00; confidences P/D: Counter({'medium': 19, 'high': 11}) / Counter({'medium': 28, 'high': 2})
+judge sided: Counter({'neither': 20, 'prosecutor': 8, 'defender': 2})
+=== v1
+judge_pre    acc6=0.200 acc2=0.633 MAE=1.20 pred dist=[0, 9, 13, 8, 0, 0]
+judge_post   acc6=0.100 acc2=0.533 MAE=1.40 pred dist=[0, 8, 9, 13, 0, 0]
+B1           acc6=0.333 acc2=0.633 MAE=1.20 pred dist=[1, 15, 2, 4, 8, 0]
+gold dist=[5, 5, 5, 5, 5, 5]
+prosecutor p_true mean=0.30 sd=0.10 | gold TRUE 0.34 vs FALSE 0.26 | binary acc 0.53
+defender   p_true mean=0.62 sd=0.21 | gold TRUE 0.70 vs FALSE 0.54 | binary acc 0.70
+judge      p_true mean=0.36 sd=0.17 | gold TRUE 0.39 vs FALSE 0.33 | binary acc 0.50
+mean |P-D| gap=0.33; corr(P,D)=0.72
+skip rate=0.03; confidences P/D: Counter({'medium': 23, 'high': 7}) / Counter({'medium': 25, 'high': 5})
+judge sided: Counter({'prosecutor': 12, 'neither': 10, 'defender': 8})
+=== v2
+judge_pre    acc6=0.367 acc2=0.733 MAE=1.00 pred dist=[0, 12, 9, 8, 0, 1]
+judge_post   acc6=0.233 acc2=0.633 MAE=1.23 pred dist=[0, 10, 8, 9, 2, 1]
+B1           acc6=0.333 acc2=0.633 MAE=1.20 pred dist=[1, 15, 2, 4, 8, 0]
+gold dist=[5, 5, 5, 5, 5, 5]
+prosecutor p_true mean=0.30 sd=0.10 | gold TRUE 0.34 vs FALSE 0.26 | binary acc 0.53
+defender   p_true mean=0.62 sd=0.21 | gold TRUE 0.70 vs FALSE 0.54 | binary acc 0.70
+judge      p_true mean=0.36 sd=0.23 | gold TRUE 0.42 vs FALSE 0.30 | binary acc 0.53
+mean |P-D| gap=0.33; corr(P,D)=0.72
+skip rate=0.03; confidences P/D: Counter({'medium': 23, 'high': 7}) / Counter({'medium': 25, 'high': 5})
+judge sided: Counter({'prosecutor': 17, 'neither': 7, 'defender': 6})

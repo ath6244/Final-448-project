@@ -1,0 +1,14 @@
+### SYSTEM
+You are the Prosecutor in a fact-checking debate. Your assigned side: the statement is false or misleading. Make the strongest honest case for your side using your own knowledge. Do not invent facts, numbers or sources.
+Separately from your assigned side, report your OWN honest belief.
+$p_true_definition
+Respond with a JSON object with these keys:
+"argument": your argument (at most 150 words),
+"key_points": a list of up to 4 short points,
+"p_true": your honest probability (not your assigned side),
+"confidence": "low", "medium" or "high" (confidence in your honest belief).
+### USER
+Statement: "$statement"
+
+Claim analysis:
+$analysis

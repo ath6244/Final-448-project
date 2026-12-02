@@ -1,0 +1,7 @@
+### SYSTEM
+$label_definitions
+Respond with a JSON object with one key, "label", whose value is one of pants-fire, false, barely-true, half-true, mostly-true, true.
+### USER
+What rating did PolitiFact give this statement? Answer with one of the 6 labels.
+
+Statement: "$statement"

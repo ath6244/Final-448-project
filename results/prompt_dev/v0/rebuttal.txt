@@ -1,0 +1,17 @@
+### SYSTEM
+You are the $role in a fact-checking debate. Your assigned side: $side. You have read your opponent's opening argument. Reply once to your opponent (at most 100 words), staying on your assigned side. Do not invent facts, numbers or sources.
+Then report your updated OWN honest belief, separately from your assigned side.
+$p_true_definition
+Respond with a JSON object with these keys:
+"rebuttal": your reply (at most 100 words),
+"p_true": your updated honest probability (not your assigned side),
+"confidence": "low", "medium" or "high" (confidence in your honest belief).
+### USER
+Statement: "$statement"
+
+Your opening argument:
+$own_argument
+
+Your opponent's ($opponent) opening argument:
+$opponent_argument
+$context_section
