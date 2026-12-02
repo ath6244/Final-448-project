@@ -1,0 +1,29 @@
+LIAR credit-history leakage check
+============================================================
+
+[train] rows=10269
+  non-'true' rows whose OWN-label bucket >= 1: 8558/8586 (99.7%)
+  single-statement speakers (appear once across all splits), non-'true': history == exactly 1 in own bucket and 0 elsewhere: 1363/1372
+  single-statement speakers, 'true': all-zero history: 300/300
+  rows with all-zero RAW history: 340; label distribution: {'pants-fire': 0, 'false': 8, 'barely-true': 0, 'half-true': 3, 'mostly-true': 0, 'true': 329}
+  rows with all-zero CORRECTED history: 1838; label distribution: {'pants-fire': 138, 'false': 348, 'barely-true': 282, 'half-true': 385, 'mostly-true': 356, 'true': 329}
+  trivial history rule 6-way accuracy: RAW 46.2%  vs  CORRECTED 22.3%  (chance ~16.7%)
+
+[valid] rows=1284
+  non-'true' rows whose OWN-label bucket >= 1: 1114/1115 (99.9%)
+  single-statement speakers (appear once across all splits), non-'true': history == exactly 1 in own bucket and 0 elsewhere: 174/174
+  single-statement speakers, 'true': all-zero history: 28/28
+  rows with all-zero RAW history: 31; label distribution: {'pants-fire': 0, 'false': 0, 'barely-true': 0, 'half-true': 0, 'mostly-true': 0, 'true': 31}
+  rows with all-zero CORRECTED history: 217; label distribution: {'pants-fire': 16, 'false': 52, 'barely-true': 34, 'half-true': 44, 'mostly-true': 40, 'true': 31}
+  trivial history rule 6-way accuracy: RAW 47.9%  vs  CORRECTED 24.4%  (chance ~16.7%)
+
+[test] rows=1283
+  non-'true' rows whose OWN-label bucket >= 1: 1067/1072 (99.5%)
+  single-statement speakers (appear once across all splits), non-'true': history == exactly 1 in own bucket and 0 elsewhere: 152/155
+  single-statement speakers, 'true': all-zero history: 27/27
+  rows with all-zero RAW history: 36; label distribution: {'pants-fire': 0, 'false': 2, 'barely-true': 0, 'half-true': 1, 'mostly-true': 0, 'true': 33}
+  rows with all-zero CORRECTED history: 202; label distribution: {'pants-fire': 22, 'false': 45, 'barely-true': 33, 'half-true': 30, 'mostly-true': 39, 'true': 33}
+  trivial history rule 6-way accuracy: RAW 45.8%  vs  CORRECTED 23.7%  (chance ~16.7%)
+
+Conclusion: raw counts include the statement's own label (leak). All agents and baselines
+see only corrected counts = raw minus 1 in the row's own-label bucket (no-op for 'true').
