@@ -70,7 +70,8 @@ def build_conditions(raw_dir):
             mean_tok = {k: vote_frame(b2, k)["tokens"].mean() for k in range(1, kmax + 1)}
             k = min(mean_tok, key=lambda k: abs(mean_tok[k] - target))
             info.update(matched_k=k, k_available=kmax, b2_tokens_at_k=mean_tok[k], full_tokens=target,
-                        k_capped=(k == kmax and mean_tok[kmax] < target))
+                        # capped only if one more sample would have been a closer match
+                        k_capped=(k == kmax and target - mean_tok[kmax] > mean_tok[1] / 2))
             conds["B2_vote_meta_kmatched"] = vote_frame(b2, k)
     order = ["B0_single", "B1_single_meta", "B2_vote_meta_k5", "B2_vote_meta_kmatched", "F_full",
              "A1_no_context", "A2_no_rebuttal", "P_memorization"]

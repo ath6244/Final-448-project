@@ -46,4 +46,5 @@ Provider swap: `--model <name> --base-url <url> --price-in <$/1M> --price-out <$
   (`scripts/dev_check.py`); history, snapshots and diagnostics in `results/prompt_dev/`.
 
 ## Cost actually spent
-_Filled in after the runs (see `Total API spend` in `results/summary.md`)._
+**$1.11 total** (gpt-4o-mini, 8,748 API calls, 2026-12-02): $0.99 for the main 300-statement run, the rest for the
+6-statement pilot and three prompt-development runs on the valid split. Re-running anything is $0 (cache).
