@@ -1,6 +1,15 @@
-*.pyc
+# secrets and local state
 .env
-.pytest_cache/
-.venv/
-__pycache__/
 cache/
+.venv/
+
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# local editor / assistant notes (never committed)
+CLAUDE.md
+CLAUDE.MD
+.claude/
+claude_code_prompt*.md
