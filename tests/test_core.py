@@ -154,3 +154,18 @@ def test_metrics_match_sklearn():
 def test_ece_perfect_and_bad():
     assert M.ece([1.0, 0.0, 1.0], [1, 0, 1]) == pytest.approx(0.0)
     assert M.ece([0.9] * 10, [0] * 10) == pytest.approx(0.9)
+
+
+def test_offline_mode_serves_cache_and_refuses_misses(tmp_path):
+    from fcc.llm import CacheMiss
+
+    async def go():
+        warm = LLMClient(dry_run=True, cache_path=tmp_path / "c.sqlite")
+        msgs = [{"role": "user", "content": "cached JSON"}]
+        await warm.chat(msgs, 0.3, 0, agent="baseline")
+        off = LLMClient(dry_run=True, cache_path=tmp_path / "c.sqlite", offline=True)
+        r = await off.chat(msgs, 0.3, 0, agent="baseline")
+        assert r.cached and off.n_fresh == 0
+        await off.chat([{"role": "user", "content": "never seen"}], 0.3, 0, agent="baseline")
+    with pytest.raises(CacheMiss):
+        asyncio.run(go())

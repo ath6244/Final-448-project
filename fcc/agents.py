@@ -139,10 +139,11 @@ class CallResult:
     cost: float = 0.0
     json_fail: int = 0  # 1 if both attempts failed and the fallback was used
     attempts: list = field(default_factory=list)
+    cached: bool = True  # True if every attempt was served from the cache
 
     def usage(self):
         return {"in_tok": self.in_tok, "out_tok": self.out_tok, "latency": self.latency,
-                "cost": self.cost, "json_fail": self.json_fail}
+                "cost": self.cost, "json_fail": self.json_fail, "cached": self.cached}
 
 
 def parse(text, validator):
@@ -165,6 +166,7 @@ async def call_json(client, agent, messages, validator, fallback, temperature=TE
         res.out_tok += r.out_tok
         res.latency += r.latency
         res.cost += r.cost
+        res.cached = res.cached and r.cached
         try:
             res.out = parse(r.text, validator)
             return res

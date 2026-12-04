@@ -30,6 +30,30 @@ python scripts/evaluate.py --run-name main       # -> results/summary.md, result
 ```
 Provider swap: `--model <name> --base-url <url> --price-in <$/1M> --price-out <$/1M>`.
 
+## Demo
+`scripts/demo.py` runs the full courtroom (F_full) on one statement and shows each step in a panel: the
+statement and its metadata (leakage-corrected history), Claim Analyzer, Prosecutor and Defender (argument, honest
+p_true, confidence), the Context Analyst's prior, the skip-rule check with its numbers, the rebuttals, the Judge
+before and after rebuttal, then the gold label next to B1's prediction. Every step shows its tokens, $ and whether
+it came from the cache.
+
+```bash
+python scripts/demo.py --list-examples             # ids of the rebuttal-fixed / rebuttal-broke / confident-correct cases
+python scripts/demo.py --id 11443 --pause          # Enter between steps, to talk through each one
+python scripts/demo.py --id 9200 --offline         # never touches the API: fails fast if a call is not cached
+python scripts/demo.py --text "..." --speaker "Donald Trump" --party republican --venue "a rally"
+```
+
+- `--id` accepts any LIAR id (`11443` or `11443.json`). The three example ids and every id in
+  `data/sample_300.csv` are already cached, so they run instantly, cost $0 and work without internet.
+  This was checked with all non-loopback networking blocked in the process.
+- `--text` runs a statement that is not in LIAR, so there is no gold label. If `--speaker` matches a LIAR
+  speaker, their PolitiFact record is used as history; the new statement is not part of that record, so it
+  needs no leakage correction. New text needs the network the first time (about $0.002), then it is cached.
+  One custom example is already cached:
+  `--text "The United States has the highest corporate tax rate in the developed world." --speaker "Donald Trump" --venue "a campaign rally"`.
+- On Windows, set `PYTHONIOENCODING=utf-8` if the terminal shows garbled box characters.
+
 ## Design notes
 - **Leakage fix.** LIAR's speaker credit-history counts include the statement's own label. All models see only
   `hist_* = raw − 1 in the own-label bucket` (no-op for `true`, floor 0). Raw counts are dropped from
@@ -46,5 +70,5 @@ Provider swap: `--model <name> --base-url <url> --price-in <$/1M> --price-out <$
   (`scripts/dev_check.py`); history, snapshots and diagnostics in `results/prompt_dev/`.
 
 ## Cost actually spent
-**$1.11 total** (gpt-4o-mini, 8,748 API calls, 2026-12-02): $0.99 for the main 300-statement run, the rest for the
-6-statement pilot and three prompt-development runs on the valid split. Re-running anything is $0 (cache).
+**$1.11 total** (gpt-4o-mini, 8,757 API calls, 2026-12-02): $0.99 for the main 300-statement run, the rest for the
+6-statement pilot, three prompt-development runs on the valid split and one custom demo statement. Re-running anything is $0 (cache).

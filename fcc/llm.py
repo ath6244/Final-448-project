@@ -15,6 +15,10 @@ class SpendCapExceeded(RuntimeError):
     pass
 
 
+class CacheMiss(RuntimeError):
+    """Raised in offline mode when a call is not in the cache."""
+
+
 @dataclass
 class RawResult:
     text: str
@@ -61,8 +65,10 @@ class Cache:
 
 class LLMClient:
     def __init__(self, model="gpt-4o-mini", base_url=None, concurrency=8, max_usd=15.0,
-                 price_in=None, price_out=None, dry_run=False, cache_path=None, max_retries=6):
+                 price_in=None, price_out=None, dry_run=False, cache_path=None, max_retries=6,
+                 offline=False):
         self.dry_run = dry_run
+        self.offline = offline
         self.model = "mock" if dry_run else model
         pin, pout = PRICES.get(self.model, (None, None))
         self.price_in = price_in if price_in is not None else pin
@@ -98,6 +104,8 @@ class LLMClient:
             self.n_cached += 1
             text, i, o, lat, _ = hit
             return RawResult(text, i, o, lat, True, self.cost(i, o))
+        if self.offline:
+            raise CacheMiss(f"offline mode: {agent} call not in cache")
         if self.spent >= self.max_usd:
             raise SpendCapExceeded(f"Spend cap ${self.max_usd:.2f} reached (spent ${self.spent:.4f})")
         async with self.sem:
