@@ -1,0 +1,248 @@
+cache rows: 8757; rows on the 300 test-sample statements with the final prompts: 7728
+
+====================================================================================================
+B1. LABEL PARSING: raw label strings in every label-producing call of the main run
+====================================================================================================
+  A1_post  {'first attempt: exact': 288}
+  A1_pre   {'first attempt: exact': 300}
+  B0       {'first attempt: exact': 300}
+  B1       {'first attempt: exact': 300}
+  B2       {'first attempt: exact': 3599, 'first attempt: JSON boolean': 1}
+  F_post   {'first attempt: exact': 288}
+  F_pre    {'first attempt: exact': 300}
+  P        {'first attempt: exact': 300}
+  [B2 id=11370.json si=1] JSON boolean True accepted as label 'true': {
+  "label": true,
+  "p_true": 0.85
+}
+  json_fail (fallback label used) per condition in preds: {'A1_no_context': 0, 'A2_no_rebuttal': 0, 'B0_single': 0, 'B1_single_meta': 0, 'B2_vote_meta_k5': 0, 'B2_vote_meta_kmatched': 0, 'F_full': 0, 'P_memorization': 0}
+
+>>> FAIL: label parsing
+    5676 label outputs inspected; 1 needed normalization or were unparseable; 0 fallbacks to the default label
+
+====================================================================================================
+B2. PREDICTION DISTRIBUTION PER CONDITION (counts over pants-fire .. true; gold = 50 each)
+====================================================================================================
+  B0_single                [np.int64(8), np.int64(145), np.int64(34), np.int64(39), np.int64(62), np.int64(12)]  max share 48% (false)   <-- > 40%
+  B1_single_meta           [np.int64(16), np.int64(122), np.int64(37), np.int64(41), np.int64(71), np.int64(13)]  max share 41% (false)   <-- > 40%
+  B2_vote_meta_k5          [np.int64(15), np.int64(116), np.int64(44), np.int64(42), np.int64(69), np.int64(14)]  max share 39% (false)
+  B2_vote_meta_kmatched    [np.int64(16), np.int64(117), np.int64(42), np.int64(39), np.int64(75), np.int64(11)]  max share 39% (false)
+  F_full                   [np.int64(3), np.int64(113), np.int64(64), np.int64(70), np.int64(44), np.int64(6)]  max share 38% (false)
+  A1_no_context            [np.int64(3), np.int64(91), np.int64(57), np.int64(70), np.int64(70), np.int64(9)]  max share 30% (false)
+  A2_no_rebuttal           [np.int64(3), np.int64(114), np.int64(55), np.int64(69), np.int64(51), np.int64(8)]  max share 38% (false)
+  P_memorization           [np.int64(26), np.int64(117), np.int64(35), np.int64(52), np.int64(57), np.int64(13)]  max share 39% (false)
+  share predicted 'half-true' (the fallback label): A1_no_context 23%, A2_no_rebuttal 23%, B0_single 13%, B1_single_meta 14%, B2_vote_meta_k5 14%, B2_vote_meta_kmatched 13%, F_full 23%, P_memorization 17%
+
+>>> FAIL: no condition predicts one label > 40%
+    over 40%: B0_single false 48%, B1_single_meta false 41%; highest is ('B0_single', 'false', np.float64(0.48333333333333334))
+
+====================================================================================================
+B3. LEAKAGE: raw vs corrected history and what the models actually received
+====================================================================================================
+
+  id=9524.json gold=pants-fire speaker=state-democratic-party-wisconsin
+    raw (test.tsv):  pants-fire: 7, false: 7, barely-true: 5, half-true: 2, mostly-true: 2; total 23
+    corrected (csv): pants-fire: 6, false: 7, barely-true: 5, half-true: 2, mostly-true: 2; total 22
+    B1/B2 prompt:    pants-fire: 6, false: 7, barely-true: 5, half-true: 2, mostly-true: 2; total: 22
+    Context prompt:  pants-fire: 6, false: 7, barely-true: 5, half-true: 2, mostly-true: 2; total: 22   [1 context call(s) for this speaker+venue]
+
+  id=1955.json gold=pants-fire speaker=michael-j-gardiner
+    raw (test.tsv):  pants-fire: 1, false: 1, barely-true: 1, half-true: 0, mostly-true: 0; total 3
+    corrected (csv): pants-fire: 0, false: 1, barely-true: 1, half-true: 0, mostly-true: 0; total 2
+    B1/B2 prompt:    pants-fire: 0, false: 1, barely-true: 1, half-true: 0, mostly-true: 0; total: 2
+    Context prompt:  pants-fire: 0, false: 1, barely-true: 1, half-true: 0, mostly-true: 0; total: 2   [1 context call(s) for this speaker+venue]
+
+  id=10906.json gold=pants-fire speaker=facebook-posts
+    raw (test.tsv):  pants-fire: 36, false: 18, barely-true: 14, half-true: 15, mostly-true: 11; total 94
+    corrected (csv): pants-fire: 35, false: 18, barely-true: 14, half-true: 15, mostly-true: 11; total 93
+    B1/B2 prompt:    pants-fire: 35, false: 18, barely-true: 14, half-true: 15, mostly-true: 11; total: 93
+    Context prompt:  pants-fire: 35, false: 18, barely-true: 14, half-true: 15, mostly-true: 11; total: 93   [1 context call(s) for this speaker+venue]
+
+  id=10111.json gold=false speaker=rick-scott
+    raw (test.tsv):  pants-fire: 7, false: 23, barely-true: 28, half-true: 38, mostly-true: 34; total 130
+    corrected (csv): pants-fire: 7, false: 22, barely-true: 28, half-true: 38, mostly-true: 34; total 129
+    B1/B2 prompt:    pants-fire: 7, false: 22, barely-true: 28, half-true: 38, mostly-true: 34; total: 129
+    Context prompt:  pants-fire: 7, false: 22, barely-true: 28, half-true: 38, mostly-true: 34; total: 129   [2 context call(s) for this speaker+venue]
+
+  id=4750.json gold=false speaker=allen-west
+    raw (test.tsv):  pants-fire: 4, false: 9, barely-true: 6, half-true: 3, mostly-true: 1; total 23
+    corrected (csv): pants-fire: 4, false: 8, barely-true: 6, half-true: 3, mostly-true: 1; total 22
+    B1/B2 prompt:    pants-fire: 4, false: 8, barely-true: 6, half-true: 3, mostly-true: 1; total: 22
+    Context prompt:  pants-fire: 4, false: 8, barely-true: 6, half-true: 3, mostly-true: 1; total: 22   [1 context call(s) for this speaker+venue]
+
+  id=4526.json gold=false speaker=mike-mccabe
+    raw (test.tsv):  pants-fire: 0, false: 1, barely-true: 0, half-true: 0, mostly-true: 0; total 1
+    corrected (csv): pants-fire: 0, false: 0, barely-true: 0, half-true: 0, mostly-true: 0; total 0
+    B1/B2 prompt:    pants-fire: 0, false: 0, barely-true: 0, half-true: 0, mostly-true: 0; total: 0
+    Context prompt:  pants-fire: 0, false: 0, barely-true: 0, half-true: 0, mostly-true: 0; total: 0   [1 context call(s) for this speaker+venue]
+
+  id=2926.json gold=barely-true speaker=ted-poe
+    raw (test.tsv):  pants-fire: 0, false: 1, barely-true: 1, half-true: 1, mostly-true: 0; total 3
+    corrected (csv): pants-fire: 0, false: 1, barely-true: 0, half-true: 1, mostly-true: 0; total 2
+    B1/B2 prompt:    pants-fire: 0, false: 1, barely-true: 0, half-true: 1, mostly-true: 0; total: 2
+    Context prompt:  pants-fire: 0, false: 1, barely-true: 0, half-true: 1, mostly-true: 0; total: 2   [1 context call(s) for this speaker+venue]
+
+  id=4391.json gold=barely-true speaker=kinky-friedman
+    raw (test.tsv):  pants-fire: 0, false: 1, barely-true: 1, half-true: 1, mostly-true: 0; total 3
+    corrected (csv): pants-fire: 0, false: 1, barely-true: 0, half-true: 1, mostly-true: 0; total 2
+    B1/B2 prompt:    pants-fire: 0, false: 1, barely-true: 0, half-true: 1, mostly-true: 0; total: 2
+    Context prompt:  pants-fire: 0, false: 1, barely-true: 0, half-true: 1, mostly-true: 0; total: 2   [1 context call(s) for this speaker+venue]
+
+  id=9229.json gold=half-true speaker=bob-cole
+    raw (test.tsv):  pants-fire: 0, false: 0, barely-true: 0, half-true: 1, mostly-true: 0; total 1
+    corrected (csv): pants-fire: 0, false: 0, barely-true: 0, half-true: 0, mostly-true: 0; total 0
+    B1/B2 prompt:    pants-fire: 0, false: 0, barely-true: 0, half-true: 0, mostly-true: 0; total: 0
+    Context prompt:  pants-fire: 0, false: 0, barely-true: 0, half-true: 0, mostly-true: 0; total: 0   [1 context call(s) for this speaker+venue]
+
+  id=660.json gold=half-true speaker=mark-warner
+    raw (test.tsv):  pants-fire: 0, false: 1, barely-true: 3, half-true: 6, mostly-true: 3; total 13
+    corrected (csv): pants-fire: 0, false: 1, barely-true: 3, half-true: 5, mostly-true: 3; total 12
+    B1/B2 prompt:    pants-fire: 0, false: 1, barely-true: 3, half-true: 5, mostly-true: 3; total: 12
+    Context prompt:  pants-fire: 0, false: 1, barely-true: 3, half-true: 5, mostly-true: 3; total: 12   [1 context call(s) for this speaker+venue]
+
+  id=1450.json gold=half-true speaker=debra-medina
+    raw (test.tsv):  pants-fire: 0, false: 1, barely-true: 0, half-true: 3, mostly-true: 1; total 5
+    corrected (csv): pants-fire: 0, false: 1, barely-true: 0, half-true: 2, mostly-true: 1; total 4
+    B1/B2 prompt:    pants-fire: 0, false: 1, barely-true: 0, half-true: 2, mostly-true: 1; total: 4
+    Context prompt:  pants-fire: 0, false: 1, barely-true: 0, half-true: 2, mostly-true: 1; total: 4   [1 context call(s) for this speaker+venue]
+
+  id=3500.json gold=half-true speaker=greater-wisconsin-political-fund
+    raw (test.tsv):  pants-fire: 1, false: 3, barely-true: 3, half-true: 3, mostly-true: 1; total 11
+    corrected (csv): pants-fire: 1, false: 3, barely-true: 3, half-true: 2, mostly-true: 1; total 10
+    B1/B2 prompt:    pants-fire: 1, false: 3, barely-true: 3, half-true: 2, mostly-true: 1; total: 10
+    Context prompt:  pants-fire: 1, false: 3, barely-true: 3, half-true: 2, mostly-true: 1; total: 10   [1 context call(s) for this speaker+venue]
+
+  id=4719.json gold=half-true speaker=H204TEXAS-PAC
+    raw (test.tsv):  pants-fire: 0, false: 0, barely-true: 0, half-true: 1, mostly-true: 0; total 1
+    corrected (csv): pants-fire: 0, false: 0, barely-true: 0, half-true: 0, mostly-true: 0; total 0
+    B1/B2 prompt:    pants-fire: 0, false: 0, barely-true: 0, half-true: 0, mostly-true: 0; total: 0
+    Context prompt:  pants-fire: 0, false: 0, barely-true: 0, half-true: 0, mostly-true: 0; total: 0   [1 context call(s) for this speaker+venue]
+
+  id=1653.json gold=half-true speaker=rick-green
+    raw (test.tsv):  pants-fire: 0, false: 1, barely-true: 0, half-true: 1, mostly-true: 0; total 2
+    corrected (csv): pants-fire: 0, false: 1, barely-true: 0, half-true: 0, mostly-true: 0; total 1
+    B1/B2 prompt:    pants-fire: 0, false: 1, barely-true: 0, half-true: 0, mostly-true: 0; total: 1
+    Context prompt:  pants-fire: 0, false: 1, barely-true: 0, half-true: 0, mostly-true: 0; total: 1   [1 context call(s) for this speaker+venue]
+
+  id=4017.json gold=mostly-true speaker=newt-gingrich
+    raw (test.tsv):  pants-fire: 11, false: 15, barely-true: 16, half-true: 20, mostly-true: 10; total 72
+    corrected (csv): pants-fire: 11, false: 15, barely-true: 16, half-true: 20, mostly-true: 9; total 71
+    B1/B2 prompt:    pants-fire: 11, false: 15, barely-true: 16, half-true: 20, mostly-true: 9; total: 71
+    Context prompt:  pants-fire: 11, false: 15, barely-true: 16, half-true: 20, mostly-true: 9; total: 71   [1 context call(s) for this speaker+venue]
+
+  id=13208.json gold=mostly-true speaker=jason-kander
+    raw (test.tsv):  pants-fire: 0, false: 0, barely-true: 1, half-true: 0, mostly-true: 1; total 2
+    corrected (csv): pants-fire: 0, false: 0, barely-true: 1, half-true: 0, mostly-true: 0; total 1
+    B1/B2 prompt:    pants-fire: 0, false: 0, barely-true: 1, half-true: 0, mostly-true: 0; total: 1
+    Context prompt:  pants-fire: 0, false: 0, barely-true: 1, half-true: 0, mostly-true: 0; total: 1   [1 context call(s) for this speaker+venue]
+
+  id=11625.json gold=mostly-true speaker=greg-abbott
+    raw (test.tsv):  pants-fire: 5, false: 3, barely-true: 11, half-true: 8, mostly-true: 6; total 33
+    corrected (csv): pants-fire: 5, false: 3, barely-true: 11, half-true: 8, mostly-true: 5; total 32
+    B1/B2 prompt:    pants-fire: 5, false: 3, barely-true: 11, half-true: 8, mostly-true: 5; total: 32
+    Context prompt:  pants-fire: 5, false: 3, barely-true: 11, half-true: 8, mostly-true: 5; total: 32   [1 context call(s) for this speaker+venue]
+
+  id=3710.json gold=true speaker=nathan-deal
+    raw (test.tsv):  pants-fire: 0, false: 5, barely-true: 9, half-true: 11, mostly-true: 11; total 36
+    corrected (csv): pants-fire: 0, false: 5, barely-true: 9, half-true: 11, mostly-true: 11; total 36
+    B1/B2 prompt:    pants-fire: 0, false: 5, barely-true: 9, half-true: 11, mostly-true: 11; total: 36
+    Context prompt:  pants-fire: 0, false: 5, barely-true: 9, half-true: 11, mostly-true: 11; total: 36   [1 context call(s) for this speaker+venue]
+
+  id=9151.json gold=true speaker=michael-mccaul
+    raw (test.tsv):  pants-fire: 0, false: 0, barely-true: 1, half-true: 1, mostly-true: 4; total 6
+    corrected (csv): pants-fire: 0, false: 0, barely-true: 1, half-true: 1, mostly-true: 4; total 6
+    B1/B2 prompt:    pants-fire: 0, false: 0, barely-true: 1, half-true: 1, mostly-true: 4; total: 6
+    Context prompt:  pants-fire: 0, false: 0, barely-true: 1, half-true: 1, mostly-true: 4; total: 6   [1 context call(s) for this speaker+venue]
+
+  id=574.json gold=true speaker=campaign-money-watch
+    raw (test.tsv):  pants-fire: 0, false: 0, barely-true: 1, half-true: 0, mostly-true: 0; total 1
+    corrected (csv): pants-fire: 0, false: 0, barely-true: 1, half-true: 0, mostly-true: 0; total 1
+    B1/B2 prompt:    pants-fire: 0, false: 0, barely-true: 1, half-true: 0, mostly-true: 0; total: 1
+    Context prompt:  pants-fire: 0, false: 0, barely-true: 1, half-true: 0, mostly-true: 0; total: 1   [2 context call(s) for this speaker+venue]
+
+  correction arithmetic wrong in 0/300 rows
+  250 rows where raw != corrected: raw counts found in that statement's prompts: 0; in its speaker+venue context prompts (unexplained): 0
+
+>>> PASS: leakage correction applied and raw counts never shown
+    correction errors 0; raw-count strings in prompts: none (searched every cached prompt for 250 statements whose raw and corrected counts differ)
+
+====================================================================================================
+B4. LABEL-DEFINITION BLOCK IDENTICAL ACROSS CONDITIONS (main-run prompts)
+====================================================================================================
+  label block sha256[:12]=791f743cbd68: used by ['A1_post', 'A1_pre', 'B0', 'B1', 'B2', 'F_post', 'F_pre', 'P', 'context_analyst']
+  p_true definition sha256[:12]=6446ea4c0147: used by ['A1_post', 'A1_pre', 'B0', 'B1', 'B2', 'F_post', 'F_pre', 'defender', 'prosecutor', 'rebuttal_defender', 'rebuttal_prosecutor']
+
+>>> PASS: label-definition block byte-identical in every label-producing condition
+    1 distinct block(s); p_true definition: 1 distinct version(s)
+
+====================================================================================================
+B5. VOTING: recompute B2 majority from the stored samples
+====================================================================================================
+  stored sample labels that differ from the raw cached responses: 0
+  k=5: mismatches vs preds csv 0/300; ties 11
+    tie example 13236.json: {'barely-true': 1, 'half-true': 2, 'mostly-true': 2} -> median_low of all votes = half-true
+    tie example 4901.json: {'true': 1, 'mostly-true': 2, 'half-true': 2} -> median_low of all votes = mostly-true
+    tie example 10061.json: {'mostly-true': 1, 'false': 2, 'half-true': 2} -> median_low of all votes = half-true
+  k=12: mismatches vs preds csv 0/300; ties 17
+    tie example 3706.json: {'false': 6, 'pants-fire': 6} -> median_low of all votes = pants-fire
+    tie example 2854.json: {'half-true': 6, 'mostly-true': 6} -> median_low of all votes = half-true
+    tie example 9507.json: {'false': 6, 'pants-fire': 6} -> median_low of all votes = pants-fire
+  boolean-label sample 11370.json #1: k=5 vote with it 'true', dropping it 'true', gold 'mostly-true'
+  boolean-label sample 11370.json #1: k=12 vote with it 'true', dropping it 'true', gold 'mostly-true'
+  statements where all 12 samples agree: 33% (low diversity at T=0.7 limits what voting can add)
+
+>>> PASS: B2 majority vote and tie-break reproduce
+    k=5 mismatches 0, k=12 mismatches 0, stored-vs-cache mismatches 0
+
+====================================================================================================
+B6. A2 (judge before rebuttal) saw exactly F's upstream inputs
+====================================================================================================
+  debated statements: 288; pre/post judge prompts identical apart from the rebuttal section: 288/288
+  skipped statements with exactly one shared judge call (pre == post, same cache key): 12/12
+  judge labels in FULL.jsonl equal the raw cached responses: 288/288
+  A1 reused F's analyzer/prosecutor/defender outputs: 300/300
+
+>>> PASS: A2 and F share identical upstream inputs
+    0 prompt mismatches, 0 label mismatches across 288 debated statements
+
+====================================================================================================
+B7. NO TEST-SET PROMPT TUNING: prompt versions vs data, from cache timestamps
+====================================================================================================
+  git log -- prompts/:
+    735c108 2026-12-02 04:22:49 -0500 LLM client with SQLite cache, retries, spend cap and mock mode; agent prompts
+  NOTE: git has only one prompt commit, because the repository was created after prompt development.
+        Git therefore cannot show the timeline; the cache (every prompt + timestamp) can.
+  prosecutor  prompt v0     test-sample calls     6  valid calls   30  other   0   2026-12-02T09:00:52 .. 2026-12-02T09:05:51
+  judge       prompt v0     test-sample calls    24  valid calls   60  other   0   2026-12-02T09:00:57 .. 2026-12-02T09:06:22
+  baseline    prompt v0     test-sample calls    84  valid calls   30  other   0   2026-12-02T09:01:15 .. 2026-12-02T09:06:25
+  prosecutor  prompt v1/v2  test-sample calls   300  valid calls   30  other   1   2026-12-02T09:06:57 .. 2026-12-04T00:23:27
+  judge       prompt v1     test-sample calls     0  valid calls   59  other   0   2026-12-02T09:07:31 .. 2026-12-02T09:08:00
+  baseline    prompt v1/v2  test-sample calls  4200  valid calls   30  other   1   2026-12-02T09:08:01 .. 2026-12-04T00:23:22
+  judge       prompt v2     test-sample calls  1176  valid calls   59  other   2   2026-12-02T09:08:22 .. 2026-12-04T00:23:33
+  v0 prompts were run on 114 calls over test-sample statements: this is the 6-statement pilot (required by the original plan) and it was what revealed the judge's half-true collapse.
+  last prompt-development call on valid: 2026-12-02T09:08:36; first final-prompt call on test: 2026-12-02T09:35:44
+
+>>> PASS: prompts tuned only on the validation split
+    intermediate prompt v1 never ran on test statements; the final prompts touched test only after the last valid run. Caveat: the decision to tune followed the v0 pilot on 6 test statements.
+
+====================================================================================================
+B8. MISSING COVERAGE: P_memorization vs B0 (and vs B2 k=12), paired tests
+====================================================================================================
+  P_memorization minus B0_single: 6-way macro-F1 +0.026 [-0.015, +0.068] p_boot=0.2196; binary -0.001 [-0.039, +0.037] p_boot=0.9786; McNemar 6-way p=0.6358 (P-only 22 / other-only 18); binary p=1.0000
+  P_memorization minus B2_vote_meta_kmatched: 6-way macro-F1 +0.024 [-0.022, +0.069] p_boot=0.3110; binary -0.011 [-0.051, +0.030] p_boot=0.5956; McNemar 6-way p=0.6516 (P-only 24 / other-only 20); binary p=0.7359
+  P and B0 give the identical 6-way label on 69% of statements
+
+>>> PASS: P_memorization vs B0 now tested (unadjusted, exploratory)
+    see numbers above; not part of the pre-planned Holm family
+
+====================================================================================================
+SUMMARY
+====================================================================================================
+  FAIL  label parsing
+  FAIL  no condition predicts one label > 40%
+  PASS  leakage correction applied and raw counts never shown
+  PASS  label-definition block byte-identical in every label-producing condition
+  PASS  B2 majority vote and tie-break reproduce
+  PASS  A2 and F share identical upstream inputs
+  PASS  prompts tuned only on the validation split
+  PASS  P_memorization vs B0 now tested (unadjusted, exploratory)
