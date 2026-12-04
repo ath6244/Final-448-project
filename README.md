@@ -4,11 +4,12 @@ Fact-Check Courtroom is a multi-agent system that rates political statements fro
 (PolitiFact, six ordered truth labels plus speaker metadata). A claim analyzer, a prosecutor, a defender and a
 context analyst feed a judge, with one rebuttal round between the two advocates. We compare it against
 single-LLM baselines that get **the same information and the same token budget**, on 300 balanced test
-statements with gpt-4o-mini. **Headline finding: the courtroom did not beat a single LLM.** At matched
-information and compute, a 12-sample majority vote over a single prompt scored 0.257 6-way macro-F1 against the
-courtroom's 0.190, and every condition landed at about 0.63–0.65 binary macro-F1. None of the courtroom-vs-baseline
-differences is statistically significant after Holm correction. The best 6-way score came from simply asking the
-model what PolitiFact rated the statement, which points to recall of PolitiFact verdicts rather than reasoning.
+statements with gpt-4o-mini. **Headline finding: the courtroom did not beat a single LLM.** With the same
+information and the same number of tokens, a 12-sample majority vote over a single prompt scored 0.257 6-way
+macro-F1 against the courtroom's 0.190, and every condition landed at about 0.63–0.65 binary macro-F1. None of the
+courtroom-vs-baseline differences is statistically significant after Holm correction. The best 6-way score came
+from simply asking the model what PolitiFact rated the statement, but this probe was statistically
+indistinguishable from the plain single-call baseline (B0), so it does not by itself show memorization.
 
 **Team:** Atharva Herwade Patil (team leader), Anuroop Saini
 
@@ -66,7 +67,7 @@ outputs a label gets the identical label-definition block.
 | **B0** single | one call: statement + subject + venue | the model alone, no metadata |
 | **B1** single + meta | B0 + the exact metadata text the Context Analyst sees | **the fair single-LLM baseline** (same information as the courtroom) |
 | **B2** vote, k=5 | 5 samples of B1 at T=0.7, majority vote | cheap self-consistency |
-| **B2** vote, k=12 | 12 samples, k chosen so tokens/statement ≈ the courtroom's (4932 vs 4995) | **same information and same compute** |
+| **B2** vote, k=12 | 12 samples, k chosen so tokens/statement ≈ the courtroom's (4932 vs 4995) | **same information and same token budget** (same tokens, not same cost: k=12 costs 33% less; equal cost would be k≈18) |
 | **F** full | the full courtroom | the system under test |
 | **A1** no context | F without the Context Analyst (no speaker metadata anywhere) | value of metadata inside the courtroom |
 | **A2** no rebuttal | F's judge called before the rebuttal round | value of the rebuttal round |
@@ -104,8 +105,14 @@ token-matched B2 by about 0.07 6-way macro-F1 (unadjusted p ≈ 0.03), but this 
 - **Rebuttal adds noise, not signal.** It changed the judge's 6-way label on 53 statements: 12 wrong → right,
   16 right → wrong and 25 wrong → wrong (247 unchanged). On binary labels it made 7 fixes and 9 breaks.
   The advocates' honest `p_true` gap barely moved (0.294 → 0.281).
-- **Calibration** (ECE of binary `p_true`, 10 bins): F 0.177, A2 0.158, B1 0.141, B2 (k=12) 0.126. The
-  courtroom is the least calibrated and systematically pessimistic (mean `p_true` 0.35 against a 50% true rate).
+- **Calibration** (ECE of binary `p_true`, 10 equal-width bins closed on the left): F 0.177, A2 0.158, B1 0.141,
+  B2 (k=12) 0.126. Most `p_true` values sit exactly on a bin edge (0.1, 0.2, …), so ECE depends on the binning
+  convention: with right-closed bins F scores 0.169 and B1 0.140. F is the least calibrated under both conventions.
+- **Skepticism.** Every condition except A1 leans FALSE, predicting the FALSE side for 57–62% of statements
+  against a 50% gold rate. The courtroom's mean `p_true` (0.35) is about B0's (0.36) and slightly below B1's (0.40).
+  On binary labels it is **not** more FALSE-leaning than B1 (60.0% vs 58.3% FALSE, p = 0.62). Its distinctive bias
+  is avoiding the extreme labels: 3% of its predictions are pants-fire or true, against 10% for B1. The Context
+  Analyst drives the FALSE lean: without it (A1), the courtroom predicts FALSE for 50% of statements.
 
 ## Quickstart
 
@@ -173,9 +180,13 @@ figures/             architecture, main results, cost vs. performance, confusion
 
 ## Cost
 
-**$1.11 in total** (gpt-4o-mini, 8,757 API calls, December 2026). Of that, $0.99 was the main 300-statement run;
-the rest covered a 6-statement pilot, three prompt-development runs on the validation split and one demo
-statement. Prices used: $0.15 / 1M input tokens and $0.60 / 1M output tokens.
+**$2.56 in total** (gpt-4o-mini, 21,304 API calls, December 2026).
+- **Experiment, $1.11** (8,757 calls): $0.99 for the main 300-statement run; the rest for a 6-statement pilot, three
+  prompt-development runs on the validation split and one demo statement.
+- **Audit, $1.45** (12,547 calls): two stability replicates of B1, B2 (k=12) and F_full, run in separate cache
+  files (see `audit/AUDIT.md`).
+
+Prices used: $0.15 / 1M input tokens and $0.60 / 1M output tokens.
 
 ## Reproducibility
 
@@ -192,17 +203,21 @@ statement. Prices used: $0.15 / 1M input tokens and $0.60 / 1M output tokens.
 
 ## Limitations
 
-- **Memorization.** The statement-only "what did PolitiFact rate this?" probe was the best 6-way condition, so
-  much of every condition's performance is likely recall of PolitiFact verdicts seen in training data. That
-  confound affects all conditions, not just the courtroom.
+- **Memorization.** Recall of PolitiFact verdicts seen in training data is a plausible confound for every
+  condition, but this experiment does not demonstrate it. The "what did PolitiFact rate this?" probe matched the
+  plain single-call baseline B0 (6-way macro-F1 Δ = +0.026, p = 0.22, exploratory), and the two gave the
+  identical label on 69% of statements.
 - **Statistical power.** With n = 300 the 95% CIs on 6-way macro-F1 are about ±0.05 wide, so differences under
   about 0.06 cannot be resolved. A null result here is not evidence of equivalence.
 - **One model, no retrieval.** All agents rely on gpt-4o-mini's own knowledge. Debate may behave differently
   with stronger models or with evidence retrieval.
-- **Compute matching is by tokens.** B2 at k=12 matches the courtroom's tokens, but not its latency, which is
-  about 11 s vs 1 s per statement.
+- **Compute matching is by tokens.** B2 at k=12 matches the courtroom's tokens, not its cost or latency. The
+  courtroom's tokens are 23% output (B2's are 5%), so B2 costs 33% less; matching on cost would be k≈18. Latency
+  is about 11 s vs 1 s per statement.
 - **Limited prompt tuning.** Prompt development used only 30 validation statements; better prompts could change
   the courtroom's results.
+- **Prompt-tuning provenance.** Prompt tuning used only validation statements, but the decision to tune followed
+  the 6-statement test pilot.
 
 ## References
 

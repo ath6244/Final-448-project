@@ -36,6 +36,8 @@ _LABEL_ALIASES = {"pants on fire": "pants-fire", "pants-on-fire": "pants-fire", 
 
 
 def norm_label(x) -> str:
+    if isinstance(x, bool):  # models occasionally emit the JSON literal true/false for those labels
+        return "true" if x else "false"
     s = str(x).strip().lower().replace("_", "-")
     s = _LABEL_ALIASES.get(s, s)
     if s not in LABELS:

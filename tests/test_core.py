@@ -53,6 +53,13 @@ def test_label_normalization():
         norm_label("maybe")
 
 
+def test_json_boolean_labels_accepted():
+    assert norm_label(True) == "true" and norm_label(False) == "false"
+    assert v_baseline({"label": True, "p_true": 0.85}) == {"label": "true", "p_true": 0.85}
+    with pytest.raises(Invalid):
+        norm_label(None)
+
+
 # ---------------------------------------------------------------- voting
 def test_majority_vote_plurality():
     assert majority_vote(["false", "false", "true", "half-true", "false"]) == "false"
