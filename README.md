@@ -11,6 +11,11 @@ courtroom-vs-baseline differences is statistically significant after Holm correc
 from simply asking the model what PolitiFact rated the statement, but this probe was statistically
 indistinguishable from the plain single-call baseline (B0), so it does not by itself show memorization.
 
+In our case, the multiple AI agents split one fact-check into roles: a claim analyzer breaks the statement down,
+a prosecutor and a defender argue opposite sides, a context analyst weighs the speaker's record, and a judge
+decides. This mirrors a human newsroom workflow and replaces what would otherwise be a single model asked for a
+verdict in one step; we tested whether that division of labor actually helps.
+
 **Team:** Atharva Herwade Patil (team leader), Anuroop Saini
 
 ---
@@ -113,6 +118,26 @@ token-matched B2 by about 0.07 6-way macro-F1 (unadjusted p ≈ 0.03), but this 
   On binary labels it is **not** more FALSE-leaning than B1 (60.0% vs 58.3% FALSE, p = 0.62). Its distinctive bias
   is avoiding the extreme labels: 3% of its predictions are pants-fire or true, against 10% for B1. The Context
   Analyst drives the FALSE lean: without it (A1), the courtroom predicts FALSE for 50% of statements.
+
+## Conclusion
+
+**Splitting the fact-check across cooperating agents did not beat a single LLM given the same information and
+the same token budget.**
+
+- **Scores.** The courtroom scored 0.190 6-way macro-F1, against 0.232 for one call with the same metadata (B1)
+  and 0.257 for a 12-sample majority vote using the same number of tokens (B2). On the binary true/false scale
+  every system scored about the same (0.63–0.65).
+- **Strength of the evidence.** These gaps are not statistically significant after correction. Still, the
+  courtroom came out below both baselines in all three independent runs, so a hidden advantage is unlikely.
+- **Where the courtroom loses ground.**
+  - The judge avoids the extreme ratings (pants-fire or true in only 3% of predictions).
+  - The rebuttal round changes answers about as often for the worse as for the better (12 fixed, 16 broken).
+  - The speaker-history agent pushes verdicts toward FALSE.
+- **Cost.** It also uses about 12× the tokens of a single call, and about 14× the latency (11 s vs 0.8 s per
+  statement).
+- **Takeaway.** For this task and this model, spending extra compute on simple self-consistency voting works
+  better than spending it on debate. Multi-agent collaboration would likely need something a single call cannot
+  get, such as retrieved evidence or a stronger model, to pay off.
 
 ## Quickstart
 
