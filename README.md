@@ -169,7 +169,31 @@ Any OpenAI-compatible provider works via `--model`, `--base-url`, `--price-in` a
 
 ## Demo
 
-`scripts/demo.py` walks through the courtroom on one statement, one panel per step: metadata, claim analysis,
+**Quickest:** `factcheck.py` runs the full courtroom on one statement and prints one line per agent, then the verdict.
+
+```bash
+python factcheck.py                                   # asks for a statement, then optional speaker and party
+python factcheck.py "The minimum wage has not been raised at the federal level since 2009."
+python factcheck.py --id 9200                         # a LIAR statement; also prints PolitiFact's rating
+```
+
+```
+Claim Analyzer:  Eighty percent of Wall Street executives and their spouses donations go to Democrats.
+Prosecutor:      argues FALSE/misleading - honest p_true 30%
+Defender:        argues ACCURATE - honest p_true 40%
+Context Analyst: speaker's record suggests false (56%)
+Rebuttal:        held - prosecutor 30% -> 20%, defender 40% -> 70%
+------------------------------------------------------------
+VERDICT: barely-true (p_true 30%)
+Why: While it is true that Wall Street donations tend to lean Democratic, the specific figure of eighty percent is not substantiated and lacks clarity regarding definitions and time frames.
+PolitiFact said: false
+Cost: $0.00147, 6,058 tokens, 8 calls (all from cache, $0 spent now)
+```
+
+It reuses the pipeline and the cache, so any statement already checked runs instantly, for free and offline. A
+network or key problem prints one plain line instead of an error trace.
+
+**Step by step:** `scripts/demo.py` walks through the courtroom on one statement, one panel per step: metadata, claim analysis,
 both arguments with honest beliefs, the context prior, the skip-rule check, rebuttals, the judge before and
 after, and the gold label next to B1's answer. Each step shows its tokens and cost.
 
