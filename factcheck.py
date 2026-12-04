@@ -24,7 +24,7 @@ from rich.console import Console  # noqa: E402
 from demo import custom_row, find_row  # noqa: E402  (row building shared with scripts/demo.py)
 from fcc.config import LABELS  # noqa: E402
 from fcc.llm import LLMClient, SpendCapExceeded  # noqa: E402
-from fcc.pipeline import run_full  # noqa: E402
+from fcc.pipeline import full_accounting, run_full  # noqa: E402
 
 console = Console(highlight=False)
 # When one agent call fails, sibling tasks fail too and asyncio would log their tracebacks at shutdown;
@@ -72,12 +72,16 @@ def show(row, rec, client):
     console.print(f"[bold]Why:[/] {first_sentence(j['rationale'])}")
     if row.get("label"):
         console.print(f"[bold]PolitiFact said:[/] {row['label']}")
-    used = [x for x in u.values() if x]  # every call actually made, incl. the pre-rebuttal judge
-    n_calls = client.n_fresh + client.n_cached
-    cache_note = "all from cache, $0 spent now" if client.n_fresh == 0 else \
-        f"{client.n_cached} from cache, ${client.spent:.5f} spent now"
-    console.print(f"[dim]Cost: ${sum(x['cost'] for x in used):.5f}, "
-                  f"{sum(x['in_tok'] + x['out_tok'] for x in used):,} tokens, {n_calls} calls ({cache_note})[/]")
+    # Count exactly what F_full reports (fcc.pipeline.full_accounting): every stage except the
+    # judge-before-rebuttal call, which only exists for the no-rebuttal (A2) comparison.
+    acc = full_accounting(rec, "post")
+    counted = [x for k, x in u.items() if x and k != "judge_pre"]
+    fresh = [x for x in counted if not x.get("cached")]
+    cache_note = "all from cache, $0 spent now" if not fresh else \
+        f"{len(counted) - len(fresh)} from cache, ${sum(x['cost'] for x in fresh):.5f} spent now"
+    extra = "" if rec["skip"] else " (+1 extra judge call for the no-rebuttal comparison, not counted)"
+    console.print(f"[dim]Cost: ${acc['cost']:.5f}, {acc['in_tok'] + acc['out_tok']:,} tokens, "
+                  f"{len(counted)} calls ({cache_note}){extra}[/]")
 
 
 def friendly_error(e):

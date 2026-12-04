@@ -187,7 +187,7 @@ Rebuttal:        held - prosecutor 30% -> 20%, defender 40% -> 70%
 VERDICT: barely-true (p_true 30%)
 Why: While it is true that Wall Street donations tend to lean Democratic, the specific figure of eighty percent is not substantiated and lacks clarity regarding definitions and time frames.
 PolitiFact said: false
-Cost: $0.00147, 6,058 tokens, 8 calls (all from cache, $0 spent now)
+Cost: $0.00124, 4,936 tokens, 7 calls (all from cache, $0 spent now) (+1 extra judge call for the no-rebuttal comparison, not counted)
 ```
 
 It reuses the pipeline and the cache, so any statement already checked runs instantly, for free and offline. A
